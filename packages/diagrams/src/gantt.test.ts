@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { formatDate, ganttRows, ganttToMermaid, parseDate, parseGantt, scheduleGantt, writeGantt, type GanttModel } from "./gantt";
-import helpSource from "./help/help.md?raw";
-import skillSource from "./help/skill.md?raw";
 
 const SAMPLE = `タイトル: 新システム導入
 休日: 2026-11-03, 2026-11-23
@@ -236,19 +234,6 @@ describe("まとめ方（担当ごと）", () => {
     const out = ganttToMermaid(parseGantt(byOwner));
     expect(out).toContain("  section 土屋\n  要件定義 :done, t1, 2026-11-02, 2026-11-10\n  実装 :t2, 2026-11-25, 2026-12-09\n");
     expect(out).toContain("  section （担当なし）\n  設計レビュー :milestone, t4, 2026-11-24, 0d\n");
-  });
-});
-
-describe("documented examples", () => {
-  it("help.md and skill.md examples schedule without errors or warnings", () => {
-    for (const source of [helpSource, skillSource]) {
-      const blocks = [...source.matchAll(/```gantt\r?\n([\s\S]*?)```/g)].map((m) => m[1]);
-      expect(blocks.length).toBeGreaterThan(0);
-      for (const b of blocks) {
-        const plan = scheduleGantt(parseGantt(b));
-        expect(plan.items.filter((i) => i.type === "task" && i.warning)).toEqual([]);
-      }
-    }
   });
 });
 

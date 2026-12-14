@@ -162,7 +162,7 @@ digraph G {
 | ヘルプ画面 | ヘルプの Graphviz の例でも同じように強調できる（ヘルプの例で試せるように） |
 | ビューアのクリック | `pointerdown` を横取りしているので `click` は使わず、`pointerup` で「3px 未満しか動かしていない」と分かったときに `setupViewer({ onTap })` で知らせる |
 
-実装: `src/graphfocus.ts`（隣接の計算と強調。単体テストは `graphfocus.test.ts`）、`src/main.ts` の `followLink`（プレビューとビューアで共通のリンク処理）、`src/viewer.ts` の `onTap`。
+実装: `packages/diagrams/src/graphfocus.ts`（隣接の計算と強調。単体テストは `graphfocus.test.ts`）、`src/main.ts` の `followLink`（プレビューとビューアで共通のリンク処理）、`src/viewer.ts` の `onTap`。
 受け入れ条件 1〜6 は、main.ts と同じつなぎ方の試験ページを Playwright（Edge）で操作して確認した。7（PDF）は、PDF 出力のときに図を描き直す（強調のクラスを持たない）ことによる。
 
 ## 関連

@@ -381,6 +381,7 @@ npm install              # 依存パッケージのインストール
 npm run tauri dev        # 開発モードで起動（ホットリロード）
 npm run tauri build      # リリースビルド（exe とインストーラを作成）
 npx tsc --noEmit         # 型チェック
+npm test                 # フロントエンドと図の部品の単体テスト
 cd src-tauri; cargo test # Rust の単体テスト
 ```
 
@@ -419,10 +420,8 @@ GitHub Actions（`.github/workflows/release.yml`）がビルド・署名・Relea
 ├─ src/
 │  ├─ main.ts                 メイン画面（ファイル操作・表示モード・PDF・ズーム・設定など）
 │  ├─ render.ts               Markdown → HTML（markdown-it + DOMPurify）
-│  ├─ diagrams.ts             Mermaid / Graphviz / WaveDrom の描画
-│  ├─ c4model.ts              C4 の書き方の読み書き（描画とビルダーで共通）
-│  ├─ c4dot.ts                C4 の図を Graphviz の DOT に変換
-│  ├─ builder/                図のビルダー（builder.ts: 画面、c4form.ts: C4 の入力フォーム）
+│  ├─ diagrams.ts             プレビューの図の埋め込み・キャッシュ・失敗の表示（描き方は packages/diagrams）
+│  ├─ builder/                図のビルダー（builder.ts: 画面、c4form.ts: C4 の入力フォーム、ganttform.ts: ガントチャート）
 │  ├─ annotations.ts          画像の注釈（形式の読み書き・SVG の重ね描き・PNG への焼き込み）
 │  ├─ annotator/              注釈エディタ（画像の上で矢印・テキストなどを描く画面）
 │  ├─ session.ts              前回開いていたタブの記録
@@ -435,6 +434,7 @@ GitHub Actions（`.github/workflows/release.yml`）がビルド・署名・Relea
 │  ├─ updater.ts              バージョンアップ（更新の確認・インストール）
 │  ├─ help.ts, help.css       ヘルプ画面
 │  └─ help/help.md            ヘルプの内容
+├─ packages/diagrams/        図の部品（swiftnote と共有。Mermaid・Graphviz・C4・数式・erd・gantt などの描き方。README.md 参照）
 ├─ src-tauri/
 │  ├─ src/lib.rs              Rust 側（ファイル入出力・変更監視・フォルダ一覧・PDF 出力・画像の読み書き）
 │  ├─ tauri.conf.json         ウィンドウ・CSP・インストーラの設定
@@ -442,6 +442,7 @@ GitHub Actions（`.github/workflows/release.yml`）がビルド・署名・Relea
 ├─ docs/adr/                  設計判断の記録
 ├─ GLOSSARY.md                用語集
 ├─ .github/workflows/release.yml  タグ push でリリースを作成
+├─ .github/workflows/diagrams-release.yml  diagrams-v* のタグ push で図の部品の tgz を Release に添付
 └─ samples/demo.md            動作確認用のサンプル
 ```
 

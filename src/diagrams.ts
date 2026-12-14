@@ -1,15 +1,7 @@
-import DOMPurify from "dompurify";
+import { renderKind, type DiagramKind } from "@mazume-tech-club/diagrams";
 
-// 図ライブラリは重いので、最初に必要になったときに読み込む
-type Mermaid = typeof import("mermaid").default;
-type Viz = Awaited<ReturnType<typeof import("@viz-js/viz").instance>>;
-type Katex = typeof import("katex").default;
-
-let mermaidP: Promise<Mermaid> | null = null;
-let mermaidTheme = "";
-let vizP: Promise<Viz> | null = null;
-let katexP: Promise<Katex> | null = null;
-let seq = 0;
+// プレビューの図の描画。描き方そのものは図の部品（packages/diagrams）にあり、
+// ここでは DOM への埋め込み・キャッシュ・失敗の表示・mermaid の C4 の余白詰めだけを行う
 
 /** 種別・テーマ・ソースをキーにした描画済み SVG のキャッシュ */
 const cache = new Map<string, string>();
@@ -20,143 +12,11 @@ function remember(key: string, svg: string) {
   cache.set(key, svg);
 }
 
-/**
- * mermaid が寸法を測るために一時的に作る要素の置き場。
- * 指定しないと body の末尾に置かれ、ヘルプ画面（body がグリッド）ではレイアウトが一瞬崩れてちらつくので、
- * レイアウトに関わらない画面外の固定要素の中で測らせる
- */
-let sandbox: HTMLElement | null = null;
-function mermaidSandbox(): HTMLElement {
-  if (!sandbox?.isConnected) {
-    sandbox = document.createElement("div");
-    sandbox.setAttribute("aria-hidden", "true");
-    sandbox.style.cssText = "position:fixed;left:-100000px;top:0;width:1600px;visibility:hidden;pointer-events:none";
-    document.body.append(sandbox);
-  }
-  return sandbox;
-}
-
-async function getMermaid(dark: boolean): Promise<Mermaid> {
-  mermaidP ??= import("mermaid").then((m) => m.default);
-  const mermaid = await mermaidP;
-  const theme = dark ? "dark" : "default";
-  if (theme !== mermaidTheme) {
-    mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme });
-    mermaidTheme = theme;
-  }
-  return mermaid;
-}
-
-// wavedrom は <use xlink:href="#..."> で波形を組み立てるので use を許可する。
-// 参照先は SVG 内のフラグメントに限る
-const purifier = DOMPurify();
-purifier.addHook("afterSanitizeAttributes", (node) => {
-  for (const name of ["href", "xlink:href"]) {
-    const v = node.getAttribute(name);
-    if (node.nodeName.toLowerCase() === "use" && v && !v.startsWith("#")) node.removeAttribute(name);
-  }
-});
-const sanitizeSvg = (svg: string) =>
-  purifier.sanitize(svg, {
-    USE_PROFILES: { svg: true, svgFilters: true },
-    ADD_TAGS: ["use"],
-    ADD_ATTR: ["xlink:href"],
-  });
-
-// KaTeX は SVG でなく HTML（と読み上げ用の MathML）を出す。文字の位置は style 属性で決めるので残す
-const sanitizeMath = (html: string) =>
-  purifier.sanitize(html, { USE_PROFILES: { html: true, mathMl: true, svg: true } });
-
-/** 数式を描画する。KaTeX と CSS（フォント）は初めて描くときに読み込む */
-async function renderMath(src: string, displayMode: boolean): Promise<string> {
-  katexP ??= Promise.all([import("katex"), import("katex/dist/katex.min.css")]).then(([m]) => m.default);
-  const katex = await katexP;
-  // 文中の数式は誤りがあっても段落を崩さないよう、KaTeX に赤字で出させる
-  return sanitizeMath(katex.renderToString(src, { displayMode, throwOnError: displayMode, output: "htmlAndMathml" }));
-}
-
-/** DOT を描画する。post で、サニタイズ前の SVG に手を加えられる */
-async function renderDot(src: string, post: (svg: string) => string = (svg) => svg): Promise<string> {
-  vizP ??= import("@viz-js/viz").then((m) => m.instance());
-  const viz = await vizP;
-  return sanitizeSvg(post(viz.renderSVGElement(src).outerHTML));
-}
-
-/**
- * アプリが組み立てた DOT を描画する。Graphviz は構文の誤りがあっても一部を描いて成功とするので、
- * 誤りがあれば描かずに知らせる（変換の不具合で図の一部が黙って消えないように）
- */
-async function renderGeneratedDot(src: string): Promise<string> {
-  vizP ??= import("@viz-js/viz").then((m) => m.instance());
-  const viz = await vizP;
-  const r = viz.render(src, { format: "svg" });
-  const err = r.errors.find((e) => e.level === "error");
-  if (r.status !== "success" || err) throw new Error(err?.message ?? "Graphviz で描けませんでした");
-  return sanitizeSvg(r.output.slice(r.output.indexOf("<svg")));
-}
-
+/** 図を 1 つ描く。失敗は例外にする（showError で出す） */
 async function renderOne(kind: string, src: string, dark: boolean): Promise<string> {
-  switch (kind) {
-    case "mermaid": {
-      const mermaid = await getMermaid(dark);
-      const id = `mmd-${++seq}`;
-      try {
-        // mermaid は strict モードでラベルを自前でサニタイズする
-        return (await mermaid.render(id, src, mermaidSandbox())).svg;
-      } finally {
-        // 失敗時に body 直下へ残る一時要素を掃除する
-        document.getElementById(id)?.remove();
-        document.getElementById(`d${id}`)?.remove();
-      }
-    }
-    case "graphviz":
-      return renderDot(src);
-    case "c4": {
-      // C4 の書き方を DOT に変換して Graphviz で描く（線の経路は Graphviz に任せる）
-      // 自由配置（Pos）のときは、Graphviz が描かない囲みも描き足す
-      const [{ modelToDot, drawPersonIcons, drawBoundaries }, { parseC4 }] = await Promise.all([
-        import("./c4dot"),
-        import("./c4model"),
-      ]);
-      const model = parseC4(src, true);
-      return renderDot(modelToDot(model), (svg) => drawBoundaries(drawPersonIcons(svg), model));
-    }
-    case "erd": {
-      const { parseErd, erdToDot } = await import("./erd");
-      return renderGeneratedDot(erdToDot(parseErd(src)));
-    }
-    case "mindmap": {
-      const { parseMindmap, mindmapToDot } = await import("./mindmap");
-      return renderGeneratedDot(mindmapToDot(parseMindmap(src)));
-    }
-    case "flow": {
-      const { parseFlow, flowToDot } = await import("./flow");
-      return renderGeneratedDot(flowToDot(parseFlow(src)));
-    }
-    case "screen": {
-      const { parseScreens, screensToDot } = await import("./screen");
-      return renderGeneratedDot(screensToDot(parseScreens(src)));
-    }
-    case "gantt": {
-      const [{ parseGantt, scheduleGantt }, { ganttToSvg, todayDay }] = await Promise.all([import("./gantt"), import("./ganttsvg")]);
-      return sanitizeSvg(ganttToSvg(scheduleGantt(parseGantt(src)), { dark, today: todayDay() }));
-    }
-    case "svgbob": {
-      const { renderBob } = await import("./svgbob");
-      return sanitizeSvg(await renderBob(src));
-    }
-    case "math":
-      return renderMath(src, true);
-    case "math-inline":
-      return renderMath(src, false);
-    case "wavedrom": {
-      const [wd, { default: JSON5 }] = await Promise.all([import("wavedrom"), import("json5")]);
-      const jsonml = wd.renderAny(++seq, JSON5.parse(src), wd.waveSkin);
-      return sanitizeSvg(wd.onml.stringify(jsonml));
-    }
-    default:
-      throw new Error(`未対応の図: ${kind}`);
-  }
+  const r = await renderKind(kind as DiagramKind, src, { theme: dark ? "dark" : "light" });
+  if (!r.ok) throw new Error(r.error);
+  return r.output;
 }
 
 function showError(el: HTMLElement, kind: string, err: unknown) {

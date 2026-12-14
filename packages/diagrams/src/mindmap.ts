@@ -1,7 +1,7 @@
 // ---------- マインドマップ（```markmap / ```mindmap-md） ----------
 // 普通の Markdown の見出しと箇条書きを、左から右へ枝分かれするマインドマップにする（オプション機能）。
 // markmap と同じ書き方。markmap 本体は節を foreignObject（SVG の中の HTML）で描き、無害化すると消えるので、
-// ここで木に直して DOT にし、Graphviz で描く（diagrams.ts）
+// ここで木に直して DOT にし、Graphviz で描く（render.ts）
 
 import { COLOR, FONT, html, textWidth } from "./dotutil";
 
