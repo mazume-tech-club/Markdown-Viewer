@@ -1,0 +1,62 @@
+{
+  "name": "@mazume-tech-club/diagrams",
+  "version": "0.1.0",
+  "description": "Markdown Preview と swiftnote で共有する図の描き方（Mermaid・Graphviz・C4・WaveDrom・数式・ER 図・マインドマップ・業務フロー・画面遷移図・ガントチャート・AA）",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mazume-tech-club/Markdown-Viewer.git",
+    "directory": "packages/diagrams"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "@mazume-tech-club/source": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./gantt": {
+      "types": "./dist/gantt-entry.d.ts",
+      "@mazume-tech-club/source": "./src/gantt-entry.ts",
+      "default": "./dist/gantt.js"
+    },
+    "./c4": {
+      "types": "./dist/c4-entry.d.ts",
+      "@mazume-tech-club/source": "./src/c4-entry.ts",
+      "default": "./dist/c4.js"
+    },
+    "./markdown-it": {
+      "types": "./dist/markdown-it-entry.d.ts",
+      "@mazume-tech-club/source": "./src/markdown-it-entry.ts",
+      "default": "./dist/markdown-it.js"
+    }
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@viz-js/viz": "^3.31.0",
+    "dompurify": "^3.4.16",
+    "json5": "^2.2.3",
+    "katex": "^0.16.47",
+    "markdown-it": "^15.0.2",
+    "mermaid": "^12.0.0",
+    "wavedrom": "^3.7.0"
+  },
+  "peerDependenciesMeta": {
+    "markdown-it": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.2.0",
+    "svgbob-wasm": "^1.0.0"
+  }
+}

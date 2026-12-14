@@ -16,7 +16,7 @@ import { findImageRefs, findImageSource, highlighterReady, onHighlighterLoaded, 
 import { planImages, rewriteImageLinks } from "./export";
 import { fillCached, renderDiagrams } from "./diagrams";
 import { setupViewer, viewableAt } from "./viewer";
-import { clearGraphFocus, tapGraph } from "./graphfocus";
+import { clearGraphFocus, tapGraph } from "@mazume-tech-club/diagrams";
 import { isTocEnabled, setupToc } from "./toc";
 import type { EditorState } from "@codemirror/state";
 import { createEditor } from "./editor";
@@ -1535,7 +1535,7 @@ async function copyGanttAsMermaid(line: number) {
   // 閉じる囲みは、開いたときと同じ文字で同じ数以上
   const close = lines.findIndex((l, i) => i > line && l.trim().startsWith(open[1]) && /^\s{0,3}(`{3,}|~{3,})\s*$/.test(l));
   const body = lines.slice(line + 1, close < 0 ? undefined : close).join("\n");
-  const { parseGantt, ganttToMermaid, mermaidCopyNote } = await import("./gantt");
+  const { parseGantt, ganttToMermaid, mermaidCopyNote } = await import("@mazume-tech-club/diagrams/gantt");
   const model = parseGantt(body);
   await navigator.clipboard.writeText("```mermaid\n" + ganttToMermaid(model) + "```\n");
   showStatus(`Mermaid の gantt をコピーしました（${mermaidCopyNote(model.groupBy)}）`, 3000);

@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from "vite";
+import { defaultClientConditions, defineConfig, type Plugin } from "vite";
 
 /**
  * KaTeX の CSS はフォントごとに woff2・woff・ttf を並べるので、3 つとも同梱されてしまう。
@@ -14,11 +14,18 @@ const katexWoff2Only = (): Plugin => ({
   },
 });
 
+/**
+ * 図の部品（packages/diagrams）は、ビルド済みの dist ではなく src を直接読む（package.json の exports の条件）。
+ * 部品を直してもビルドし直さずに dev で確かめられ、本体の分割・圧縮もこれまでと同じになる
+ */
+export const SOURCE_CONDITION = "@mazume-tech-club/source";
+
 // Tauri から使う前提の設定
 export default defineConfig({
   plugins: [katexWoff2Only()],
   clearScreen: false,
-  // svgbob の WASM を ?inline で JS に埋め込むため（CSP で fetch できないので URL では読めない。src/svgbob.ts）
+  resolve: { conditions: [SOURCE_CONDITION, ...defaultClientConditions] },
+  // svgbob の WASM を ?inline で JS に埋め込むため（CSP で fetch できないので URL では読めない。packages/diagrams/src/svgbob.ts）
   assetsInclude: ["**/*.wasm"],
   server: {
     port: 1420,

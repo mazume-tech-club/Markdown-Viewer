@@ -457,7 +457,7 @@ button:hover { background: var(--btn-hover); }
 .diagram[data-kind="math"] { overflow-y: hidden; }
 .diagram.math-inline { display: inline; margin: 0; overflow: visible; text-align: inherit; }
 .diagram.math-inline.failed { display: block; }
-/* Graphviz の図の関連の強調（graphfocus.ts）。クラスの付け外しだけで行い、元の塗りは変えない。
+/* Graphviz の図の関連の強調（@mazume-tech-club/diagrams の graphfocus.ts）。クラスの付け外しだけで行い、元の塗りは変えない。
    ノードはクリックできることを示す（起点をもう一度押すとリンク） */
 svg:has(> g.graph) g.node { cursor: pointer; }
 svg.gf-active :is(g.node, g.edge, g.cluster):not(.gf-on, .gf-same) { opacity: 0.25; }

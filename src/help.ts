@@ -14,7 +14,7 @@ import skillSource from "./help/skill.md?raw";
 import { enableAllOptions, highlighterReady, onHighlighterLoaded, renderMarkdown } from "./render";
 import { renderDiagrams } from "./diagrams";
 import { markJudgeCells } from "./judge";
-import { tapGraph } from "./graphfocus";
+import { tapGraph } from "@mazume-tech-club/diagrams";
 
 interface Item {
   id: string;
