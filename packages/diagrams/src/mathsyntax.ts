@@ -2,7 +2,7 @@ import type MarkdownIt from "markdown-it";
 
 // ---------- 数式の書き方（GitHub と同じ） ----------
 // 文中の $ … $ と、行頭の $$ … $$（1 行でも複数行でもよい）を数式のプレースホルダにする。
-// ```math の fence は render.ts の fence ルールが扱う。描画は diagrams.ts（KaTeX）。
+// ```math の fence はアプリの fence ルールが扱う。描画は render.ts（KaTeX）。
 // オプション機能「数式」がオフのあいだ（enabled() が false）は何もせず、ただの文字として出す
 
 const esc = (s: string) =>

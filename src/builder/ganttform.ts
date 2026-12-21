@@ -12,6 +12,7 @@ import {
   parseDate,
   parseGantt,
   scheduleGantt,
+  todayDay,
   writeGantt,
   type GanttColumn,
   type GanttGroupBy,
@@ -19,8 +20,7 @@ import {
   type GanttModel,
   type GanttRow,
   type GanttView,
-} from "../gantt";
-import { todayDay } from "../ganttsvg";
+} from "@mazume-tech-club/diagrams/gantt";
 import type { DiagramForm } from "./builder";
 
 /** 表の列（左から） */

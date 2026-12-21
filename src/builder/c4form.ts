@@ -6,13 +6,13 @@ import {
   emptyModel,
   isFreeLayout,
   parseC4,
+  relSvgId,
   writeC4,
   type C4Model,
   type C4Node,
   type C4Rel,
   type Dir,
-} from "../c4model";
-import { relSvgId } from "../c4dot";
+} from "@mazume-tech-club/diagrams/c4";
 import type { DiagramForm } from "./builder";
 
 /** 種類の選択肢（グループ → [マクロ, 表示名]） */
